@@ -42,6 +42,10 @@ export function describe(status) {
         parts.en += `, ${s.unreadable} not read`;
         parts.fr += `, ${s.unreadable} non lu${s.unreadable > 1 ? 's' : ''}`;
       }
+      if (s.truncated) {
+        parts.en += `, ${s.truncated} cut at 3,000 events`;
+        parts.fr += `, ${s.truncated} coupé${s.truncated > 1 ? 's' : ''} à 3 000 événements`;
+      }
       if (s.gladys) {
         parts.en += ', Gladys refused a write (tried again at the next sync)';
         parts.fr += ', Gladys a refusé une écriture (réessayée à la prochaine synchronisation)';

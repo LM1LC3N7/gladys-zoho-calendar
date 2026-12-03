@@ -17,6 +17,7 @@ import {
   parseTimed,
   renewToken,
 } from '../src/zoho.js';
+import { describe } from '../src/i18n.js';
 import { json } from './helpers/app.js';
 
 const region = REGIONS.eu;
@@ -271,9 +272,23 @@ test('events: the range of one request and a list too long', async () => {
   await assert.rejects(listEvents(region, 'tok', 'c', 0, 31, { fetchImpl: many, untitled: '-' }), {
     code: 'invalid',
   });
+  // Not an empty range: an answer without the list is a failed read.
+  for (const odd of [{ status: 'failure', message: 'internal' }, { error: 'x' }, []]) {
+    await assert.rejects(
+      listEvents(region, 'tok', 'c', 0, 31, { fetchImpl: async () => json(odd), untitled: '-' }),
+      { code: 'invalid' },
+    );
+  }
   const none = async () => json({});
   assert.deepEqual(
     (await listEvents(region, 'tok', 'c', 0, 31, { fetchImpl: none, untitled: '-' })).events,
     [],
   );
+});
+
+test('the status says when a calendar is cut at 3,000 events', () => {
+  const s = describe({ kind: 'ok', calendars: 2, truncated: 1 });
+  assert.match(s.en, /1 cut at 3,000 events/);
+  assert.match(s.fr, /1 coupé à 3 000 événements/);
+  assert.doesNotMatch(describe({ kind: 'ok', calendars: 2 }).en, /cut/);
 });

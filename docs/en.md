@@ -36,14 +36,23 @@ once shared they can start scenes with the trigger "A calendar event is coming".
    computer (replace the domain with yours):
 
    ```bash
-   curl -X POST https://accounts.zoho.eu/oauth/v2/token \
+   HISTCONTROL=ignorespace
+   read -rs CLIENT_SECRET   # paste the Client Secret, then Enter (nothing is shown)
+    curl -X POST https://accounts.zoho.eu/oauth/v2/token \
      -d grant_type=authorization_code \
      -d client_id=YOUR_CLIENT_ID \
-     -d client_secret=YOUR_CLIENT_SECRET \
+     --data-urlencode "client_secret=$CLIENT_SECRET" \
      -d code=THE_CODE
    ```
 
-   The answer holds `refresh_token`: it does not expire until you revoke it.
+   The `curl` line starts with a space on purpose: with `HISTCONTROL=ignorespace`
+   the shell does not keep it in its history, and the secret never appears in
+   the command. The answer holds `refresh_token`: it does not expire until you
+   revoke it. Copy it, then clear the screen (`clear`); do not paste the
+   command or the answer in a forum or a ticket. If the line did reach your
+   history, delete it (`history -d NUMBER`, then `history -w`). If the secret or
+   the token leaked, revoke the token and generate a new Client Secret in the
+   Zoho API Console.
 
 5. In Gladys, **My calendars**: pick the **data centre**, paste the **Client
    ID**, the **Client Secret** and the **refresh token**, then **Enable**.

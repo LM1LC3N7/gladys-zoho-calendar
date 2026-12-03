@@ -406,6 +406,37 @@ test('one calendar refused (403) does not stop the others, and keeps its events'
   assert.equal(env.store.data.users.alice.refused, undefined);
 });
 
+test('a 200 without events ({"status":"failure"}) deletes nothing: the calendar is not read', async (t) => {
+  const env = await setup();
+  t.after(() => teardown(env));
+  assert.equal(env.events().length, 4);
+  env.zoho.events = (r) =>
+    r.calendarUid === 'cal-uid-family==' ? { status: 'failure', message: 'internal' } : undefined;
+  await env.wait(31 * MINUTE);
+  assert.equal(env.events().length, 4, 'nothing erased');
+  assert.match(env.statusText(), /2 calendars synced, 1 not read/);
+});
+
+test('a timeout on one calendar leaves it unread, the next ones are read; two in a row stop the read', async (t) => {
+  const env = await setup();
+  t.after(() => teardown(env));
+  env.zoho.events = (r) => (r.calendarUid === 'cal-uid-family==' ? 'timeout' : undefined);
+  env.zoho.eventsByCalendar['cal-uid-personal=='].push(
+    timed('ev-new2@zoho', 'Nouveau', NOW + 3 * DAY, NOW + 3 * DAY + HOUR),
+  );
+  await env.wait(31 * MINUTE);
+  assert.equal(env.events().filter((e) => e.name === 'Piscine').length, 2, 'kept');
+  assert.ok(
+    env.events().some((e) => e.name === 'Nouveau'),
+    'the others are read',
+  );
+  assert.match(env.statusText(), /1 not read/);
+  env.zoho.events = () => 'timeout';
+  await env.wait(31 * MINUTE);
+  assert.match(env.statusText(), /could not be read/);
+  assert.equal(env.events().length, 5, 'nothing erased');
+});
+
 test('an oversized or unreadable answer is a failed read, never a refusal; retried after 5 min', async (t) => {
   const env = await setup({ start: false });
   t.after(() => teardown(env));

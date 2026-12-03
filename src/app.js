@@ -763,6 +763,8 @@ export class App {
     const to = today + (this.config.daysAhead + 1) * DAY;
     const untitled = untitledFor(language);
     let unreadable = 0;
+    let truncated = 0;
+    let netFails = 0;
     for (const c of calendars) {
       const calendarExt = this.calendarId(selector, c.uid);
       if (skipped.has(calendarExt)) continue;
@@ -784,6 +786,14 @@ export class App {
             complete = false;
             break;
           }
+          // A slow or unreachable calendar: left unread, the next ones are still tried;
+          // two in a row means Zoho is out of reach.
+          if (err instanceof ZohoError && ['network', 'timeout'].includes(err.code)) {
+            netFails += 1;
+            if (netFails >= 2) throw err;
+            complete = false;
+            break;
+          }
           throw err;
         }
         this.check(gen);
@@ -795,12 +805,13 @@ export class App {
         unreadable += 1;
         continue;
       }
-      const items = [...byId.values()]
-        .sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1))
-        .slice(0, MAX_EVENTS_PER_CALENDAR);
+      netFails = 0;
+      const sorted = [...byId.values()].sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1));
+      if (sorted.length > MAX_EVENTS_PER_CALENDAR) truncated += 1;
+      const items = sorted.slice(0, MAX_EVENTS_PER_CALENDAR);
       u.cache.set(calendarExt, items);
       if (!(await this.pushEvents(selector, u, calendarExt, items, gen))) gladysRefused = true;
     }
-    return { calendars: calendars.length, capped, unreadable, gladys: gladysRefused };
+    return { calendars: calendars.length, capped, unreadable, truncated, gladys: gladysRefused };
   }
 }

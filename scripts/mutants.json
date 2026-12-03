@@ -130,5 +130,17 @@
     "file": "src/app.js",
     "from": "await this.publishStatus(ok > 0, ",
     "to": "await this.publishStatus(true, "
+  },
+  {
+    "name": "zoho: a 200 without events read as an empty range",
+    "file": "src/zoho.js",
+    "from": "body.events === undefined && Object.keys(body).length === 0 ? [] : body.events",
+    "to": "body.events === undefined ? [] : body.events"
+  },
+  {
+    "name": "app: one network failure stops the whole read",
+    "file": "src/app.js",
+    "from": "if (netFails >= 2) throw err;",
+    "to": "throw err;"
   }
 ]

@@ -10,6 +10,10 @@
 
 ## To watch (never tried with a real Zoho account)
 
+- [ ] An empty range: Zoho may answer 204 (no body) instead of `{}`. Today only
+      `{}` is an empty range; a 204 or any other object without `events` leaves
+      that calendar unread (events kept, "1 not read"). If a real account does
+      it, accept a 204 with an empty body as empty.
 - [ ] Hosts per data centre: `accounts.zoho.<d>` / `calendar.zoho.<d>`, and
       `zohocloud.ca` for Canada. All resolve (checked from the VM on
       2026-12-03); the token endpoint answered `{"error":"invalid_client"}`

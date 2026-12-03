@@ -40,15 +40,24 @@ Gladys et, une fois partagés, peuvent lancer des scènes avec le déclencheur
    n'importe quel ordinateur (remplacez le domaine par le vôtre) :
 
    ```bash
-   curl -X POST https://accounts.zoho.eu/oauth/v2/token \
+   HISTCONTROL=ignorespace
+   read -rs CLIENT_SECRET   # collez le Client Secret, puis Entrée (rien ne s'affiche)
+    curl -X POST https://accounts.zoho.eu/oauth/v2/token \
      -d grant_type=authorization_code \
      -d client_id=VOTRE_CLIENT_ID \
-     -d client_secret=VOTRE_CLIENT_SECRET \
+     --data-urlencode "client_secret=$CLIENT_SECRET" \
      -d code=LE_CODE
    ```
 
-   La réponse contient `refresh_token` : il n'expire pas tant que vous ne le
-   révoquez pas.
+   La ligne `curl` commence par une espace exprès : avec
+   `HISTCONTROL=ignorespace`, le shell ne la garde pas dans son historique, et
+   le secret n'apparaît jamais dans la commande. La réponse contient
+   `refresh_token` : il n'expire pas tant que vous ne le révoquez pas. Copiez-le,
+   puis effacez l'écran (`clear`) ; ne collez ni la commande ni la réponse dans
+   un forum ou un ticket. Si la ligne a atteint votre historique, supprimez-la
+   (`history -d NUMÉRO`, puis `history -w`). Si le secret ou le jeton a fuité,
+   révoquez le jeton et générez un nouveau Client Secret dans la console API
+   Zoho.
 
 5. Dans Gladys, **Mes calendriers** : choisissez le **centre de données**,
    collez le **Client ID**, le **Client Secret** et le **jeton de

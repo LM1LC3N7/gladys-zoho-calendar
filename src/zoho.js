@@ -244,11 +244,12 @@ export async function listEvents(
     fetchImpl,
     now,
   });
-  if (!body || typeof body !== 'object') {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new ZohoError('invalid', 'Zoho answered something else than JSON');
   }
-  // An empty range may come back without the list.
-  const list = body.events === undefined ? [] : body.events;
+  // An empty range may come back as `{}`; any other object without the list
+  // (`{"status":"failure"}`, an error body) is a failed read, never an empty range.
+  const list = body.events === undefined && Object.keys(body).length === 0 ? [] : body.events;
   if (!Array.isArray(list) || list.length > MAX_EVENTS_PER_ANSWER) {
     throw new ZohoError('invalid', 'Zoho answered without a readable event list');
   }
