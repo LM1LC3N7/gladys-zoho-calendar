@@ -1,61 +1,104 @@
-# Demo Devices Template
+# Zoho Calendar
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+**Unofficial** integration, not affiliated with Zoho. It has **never been tested
+with a real Zoho account**: the requests and answers follow the official
+documentation (Zoho Calendar API, `zoho.com/calendar/help/api`, and Zoho OAuth,
+read on 2026-12-03); the tests run against a made-up Zoho.
 
-## What you get
+The calendars of your Zoho Calendar account appear in the Gladys calendar, and
+once shared they can start scenes with the trigger "A calendar event is coming".
+**Read only**: nothing is ever written to Zoho.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## What it does
 
-## Configuration
+- Each user enables the integration in the **My calendars** block of its page,
+  with their own Zoho account. Their calendars start **private**; shared, they
+  are visible to the household and reach the scenes.
+- Every 30 minutes (15 min, 1 h or 3 h in the settings), the own calendars of
+  the account are read (hidden ones left out, 50 at most, or only the names
+  you list), from 30 days back to 2 months ahead (1 month to 1 year in the
+  settings). Repeating events come as separate instances.
+- An event deleted in Zoho disappears from Gladys at the next read; a calendar
+  deleted in Zoho is deleted from Gladys after two reads without it.
+- Kept: title, start, end, all-day, place, link to the event in Zoho. Not
+  kept: description, attendees, reminders.
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+## Connect your account (Zoho "Self Client")
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+1. Open the Zoho API Console of your data centre: `https://api-console.zoho.com`
+   (or `.eu`, `.in`, `.com.au`, `.jp`, `zohocloud.ca`, `.sa`, `.uk`: the
+   domain of your Zoho sign-in page).
+2. **Get started** → **Self Client** → **Create**. Copy the **Client ID** and
+   the **Client Secret** (tab "Client Secret").
+3. Tab **Generate Code**: scope `ZohoCalendar.calendar.READ,ZohoCalendar.event.READ`,
+   time 10 minutes, any description → **Create**, copy the code.
+4. Within those 10 minutes, exchange it for a refresh token, from any
+   computer (replace the domain with yours):
 
-## Actions
+   ```bash
+   curl -X POST https://accounts.zoho.eu/oauth/v2/token \
+     -d grant_type=authorization_code \
+     -d client_id=YOUR_CLIENT_ID \
+     -d client_secret=YOUR_CLIENT_SECRET \
+     -d code=THE_CODE
+   ```
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+   The answer holds `refresh_token`: it does not expire until you revoke it.
 
-## Scenes
+5. In Gladys, **My calendars**: pick the **data centre**, paste the **Client
+   ID**, the **Client Secret** and the **refresh token**, then **Enable**.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+The Client Secret and the refresh token are kept by Gladys in its database,
+never shown again, and sent only to the accounts server of the chosen data
+centre (`accounts.zoho.<domain>/oauth/v2/token`). The access token they give
+(valid one hour) stays in the memory of the integration; nothing secret is
+written to its `/data` volume, the logs or the status.
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+## Settings (administrator)
 
-## Dashboard
+| Setting            | Choices                        | Default  |
+| ------------------ | ------------------------------ | -------- |
+| Read the calendars | every 15 min, 30 min, 1 h, 3 h | 30 min   |
+| Days read ahead    | 1, 2, 3, 6 months, 1 year      | 2 months |
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+Zoho answers 31 days per request: with 2 months ahead, a calendar costs 4
+requests per read, plus one for the list and, about once an hour, one to renew
+the access token.
 
-## Troubleshooting
+## Status and errors
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+The configuration screen names every user and their state. The integration is
+"connected" when at least one account was read.
+
+- **Zoho refused the Client ID, Client Secret or refresh token**: the token
+  server answered `invalid_code`, `invalid_client` or `invalid_client_secret`.
+  Nothing more is sent for these values, even after a restart; enter new values
+  (a new refresh token, or the right data centre). Any new value is tried at
+  once.
+- **Zoho turned the access down**: the access token works but the Calendar API
+  refuses it (scope missing): generate a new code with both scopes. Tried again
+  after 15 minutes, then up to every hour. This is never taken for refused
+  credentials.
+- **Zoho did not renew the access token**: Zoho allows 10 access tokens every
+  10 minutes per refresh token. The integration asks at most one a minute per
+  account and keeps it almost an hour; tried again after 10 minutes.
+- **Paused**: Zoho answered 429 or a server error. The pause follows
+  `Retry-After` (1 minute to 6 hours), else 10 minutes doubled up to 6 hours, and
+  survives a restart. The events already in Gladys stay.
+- **Could not be read**: network, timeout (20 s) or an unreadable or oversized
+  answer; tried again after 5 minutes (or the interval if shorter). One calendar
+  that cannot be read keeps its events and does not stop the others.
+- **The /data volume cannot be read or written**: the date of each attempt is
+  written there before the read, so that a restart never reads sooner than the
+  interval: nothing is read until it works again (read again every 10 s).
+
+## Limits
+
+- One Zoho request at a time, 250 ms apart; at most 25 calendar writes a
+  minute to Gladys.
+- 3,000 instances per calendar; 50 calendars per user (Gladys); 20 names in
+  the filter.
+- A time without its UTC offset is never guessed: such an event is left out.
+- Full-day events are read by calendar date, end exclusive: if Zoho turned out
+  to write the last day itself, a several-day event would show one day short
+  (to be checked on a real account).

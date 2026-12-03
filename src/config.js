@@ -1,45 +1,102 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
-//
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// The administrator's settings (sync interval, days read ahead) and each
+// user's account values (data centre, Self Client id and secret, refresh
+// token, calendar filter), checked before any request. A value is never
+// echoed back in a message: only the name of the field at fault.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
-export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+import {
+  ACCOUNT_CALENDARS,
+  ACCOUNT_CLIENT_ID,
+  ACCOUNT_CLIENT_SECRET,
+  ACCOUNT_REFRESH,
+  ACCOUNT_REGION,
+  AHEAD_CHOICES,
+  CONFIG_AHEAD,
+  CONFIG_SYNC,
+  DEFAULTS,
+  MAX_FILTER_NAMES,
+  MINUTE,
+  REGIONS,
+  SYNC_CHOICES,
+} from './constants.js';
+
+const pick = (value, choices, fallback) => {
+  const text = typeof value === 'number' ? String(value) : value;
+  return choices.includes(text) ? text : fallback;
 };
 
-/**
- * Merge the user config with the defaults.
- * @param {Record<string, unknown>} raw config returned by the SDK
- */
+/** `{ interval, daysAhead }`: an unknown value falls back to the default. */
 export function normalizeConfig(raw = {}) {
+  const config = raw && typeof raw === 'object' ? raw : {};
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    interval: Number(pick(config[CONFIG_SYNC], SYNC_CHOICES, DEFAULTS[CONFIG_SYNC])) * MINUTE,
+    daysAhead: Number(pick(config[CONFIG_AHEAD], AHEAD_CHOICES, DEFAULTS[CONFIG_AHEAD])),
   };
 }
+
+// Printable ASCII without spaces: what Zoho issues. CR, LF and controls are
+// refused (they would end up in a header or a form body).
+const TOKENISH = /^[\x21-\x7e]+$/;
+
+const secretOk = (value, min, max) =>
+  typeof value === 'string' && value.length >= min && value.length <= max && TOKENISH.test(value);
+
+/**
+ * `{ ok: true, account }` or `{ ok: false, problem, field }`. `problem`:
+ * 'missing' (a required field is empty) or 'invalid' (malformed).
+ */
+export function normalizeAccount(raw = {}) {
+  const config = raw && typeof raw === 'object' ? raw : {};
+  const trim = (v) => (typeof v === 'string' ? v.trim() : v);
+  const regionKey = trim(config[ACCOUNT_REGION]) || DEFAULTS[ACCOUNT_REGION];
+  if (!Object.hasOwn(REGIONS, regionKey)) {
+    return { ok: false, problem: 'invalid', field: ACCOUNT_REGION };
+  }
+  const clientId = trim(config[ACCOUNT_CLIENT_ID]);
+  const clientSecret = trim(config[ACCOUNT_CLIENT_SECRET]);
+  const refreshToken = trim(config[ACCOUNT_REFRESH]);
+  for (const [field, value] of [
+    [ACCOUNT_CLIENT_ID, clientId],
+    [ACCOUNT_CLIENT_SECRET, clientSecret],
+    [ACCOUNT_REFRESH, refreshToken],
+  ]) {
+    if (value === undefined || value === null || value === '') {
+      return { ok: false, problem: 'missing', field };
+    }
+  }
+  if (!secretOk(clientId, 5, 200))
+    return { ok: false, problem: 'invalid', field: ACCOUNT_CLIENT_ID };
+  if (!secretOk(clientSecret, 5, 200)) {
+    return { ok: false, problem: 'invalid', field: ACCOUNT_CLIENT_SECRET };
+  }
+  if (!secretOk(refreshToken, 10, 1000)) {
+    return { ok: false, problem: 'invalid', field: ACCOUNT_REFRESH };
+  }
+  const filterText = trim(config[ACCOUNT_CALENDARS]);
+  let names = [];
+  if (filterText !== undefined && filterText !== null && filterText !== '') {
+    if (typeof filterText !== 'string' || filterText.length > 2000) {
+      return { ok: false, problem: 'invalid', field: ACCOUNT_CALENDARS };
+    }
+    names = [
+      ...new Set(
+        filterText
+          .split(',')
+          .map((n) => n.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ];
+    if (names.length > MAX_FILTER_NAMES) {
+      return { ok: false, problem: 'invalid', field: ACCOUNT_CALENDARS };
+    }
+  }
+  return {
+    ok: true,
+    account: { regionKey, region: REGIONS[regionKey], clientId, clientSecret, refreshToken, names },
+  };
+}
+
+/** What identifies the credentials (never logged, never stored). */
+export const credentialsOf = (a) =>
+  `${a.regionKey}\n${a.clientId}\n${a.clientSecret}\n${a.refreshToken}`;

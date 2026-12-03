@@ -1,0 +1,134 @@
+[
+  {
+    "name": "config: control characters accepted in a secret",
+    "file": "src/config.js",
+    "from": "const TOKENISH = /^[\\x21-\\x7e]+$/;",
+    "to": "const TOKENISH = /^[\\s\\S]+$/;"
+  },
+  {
+    "name": "zoho: invalid_code not a refusal",
+    "file": "src/zoho.js",
+    "from": "  'invalid_code',",
+    "to": "  'invalid_code_x',"
+  },
+  {
+    "name": "zoho: a time without offset accepted",
+    "file": "src/zoho.js",
+    "from": "(Z|[+-]\\d{4})$/;",
+    "to": "(Z|[+-]\\d{4})?$/;"
+  },
+  {
+    "name": "zoho: link to any host kept",
+    "file": "src/zoho.js",
+    "from": "u.protocol === 'https:' && u.origin === calendarHost",
+    "to": "u.protocol === 'https:'"
+  },
+  {
+    "name": "zoho: span over a year kept",
+    "file": "src/zoho.js",
+    "from": "if (end - start > MAX_EVENT_SPAN) return undefined;",
+    "to": ""
+  },
+  {
+    "name": "http: body not bounded",
+    "file": "src/http.js",
+    "from": "    if (size > limit) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "http: INVALID_TICKET not a token error",
+    "file": "src/http.js",
+    "from": "'INVALID_OAUTHTOKEN', 'INVALID_TICKET',",
+    "to": "'INVALID_OAUTHTOKEN',"
+  },
+  {
+    "name": "app: refused value in memory not compared",
+    "file": "src/app.js",
+    "from": "    if (u.refusedMem !== undefined) return u.refusedMem === credentials;\n",
+    "to": ""
+  },
+  {
+    "name": "app: refusal ignored",
+    "file": "src/app.js",
+    "from": "if (r.refused) throw new Refused(r.error);",
+    "to": "if (false) throw new Refused(r.error);"
+  },
+  {
+    "name": "app: token renewed more than once a minute",
+    "file": "src/app.js",
+    "from": "if (u.lastTokenAt !== undefined && mono - u.lastTokenAt < TOKEN_MIN_GAP) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "app: token never reused",
+    "file": "src/app.js",
+    "from": "u.tokenFor === credentials && mono < u.tokenUntil",
+    "to": "false"
+  },
+  {
+    "name": "app: fresh token turned down taken for a refusal",
+    "file": "src/app.js",
+    "from": "if (ctx.token.fresh) throw new Denied('token');",
+    "to": "if (ctx.token.fresh) throw new Refused('token');"
+  },
+  {
+    "name": "app: 403 on the list not a scope problem",
+    "file": "src/app.js",
+    "from": "if (err instanceof ZohoError && err.code === 'forbidden') throw new Denied('scope');",
+    "to": ""
+  },
+  {
+    "name": "app: pause not doubled",
+    "file": "src/app.js",
+    "from": "u.pauseStep = Math.min(PAUSE_MAX, step * 2);",
+    "to": "u.pauseStep = step;"
+  },
+  {
+    "name": "app: attempt not dated before the read",
+    "file": "src/app.js",
+    "from": "    entry.lastAttempt = this.now();\n",
+    "to": ""
+  },
+  {
+    "name": "app: future attempt date trusted",
+    "file": "src/app.js",
+    "from": "e.lastAttempt <= wall",
+    "to": "true"
+  },
+  {
+    "name": "app: save failure ignored",
+    "file": "src/app.js",
+    "from": "      await this.save();\n    } catch {\n      u.status = { kind: 'storage' };\n      u.nextDue = mono + Math.min(this.config.interval, RETRY_AFTER_FAILURE);\n      return;\n    }",
+    "to": "      await this.save();\n    } catch {\n      // ignored\n    }"
+  },
+  {
+    "name": "app: partial calendar pushed",
+    "file": "src/app.js",
+    "from": "    if (!complete) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "app: calendar deleted after one read",
+    "file": "src/app.js",
+    "from": "count >= MISSING_READS_BEFORE_DELETE",
+    "to": "count >= 1"
+  },
+  {
+    "name": "app: Gladys write budget removed",
+    "file": "src/app.js",
+    "from": "if (this.writes.length < GLADYS_WRITES_PER_MINUTE) break;",
+    "to": "break;"
+  },
+  {
+    "name": "app: sync off calendar pushed",
+    "file": "src/app.js",
+    "from": "      if (skipped.has(calendarExt)) continue;",
+    "to": ""
+  },
+  {
+    "name": "app: connected with every account failing",
+    "file": "src/app.js",
+    "from": "await this.publishStatus(ok > 0, ",
+    "to": "await this.publishStatus(true, "
+  }
+]
