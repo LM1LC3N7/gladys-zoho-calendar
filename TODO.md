@@ -87,3 +87,7 @@
   personal data kept to the minimum.
 - `.github/workflows/ci.yml`: `timeout-minutes: 30` on both jobs (as the other
   modules), so the first release tag must be pushed by hand.
+
+## Next patch
+
+- Review r2 minor (`_lots/lot27/reviews/zoho-calendar-r2.md`): `read -rs` and `HISTCONTROL` are bash only: say "bash" in the docs and give the zsh equivalent (`read -s`, `setopt HIST_IGNORE_SPACE`).
