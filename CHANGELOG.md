@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
 ### Added
 
 - Zoho Calendar calendars as Gladys calendars (`type: calendar`), read only:
@@ -26,3 +28,6 @@ the notes of the version's GitHub Release.
   doubled), kept in /data; the attempt dated in /data before each read.
 - Events deleted in Zoho pruned; a calendar gone from Zoho deleted after two
   reads; a calendar that cannot be read keeps its events.
+
+[Unreleased]: https://github.com/LM1LC3N7/gladys-zoho-calendar/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-zoho-calendar/releases/tag/v0.1.1
