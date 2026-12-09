@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
 ### Changed
 
 - Trademark notice for Zoho (no logo: its terms require prior permission)
@@ -33,5 +35,6 @@ the notes of the version's GitHub Release.
 - Events deleted in Zoho pruned; a calendar gone from Zoho deleted after two
   reads; a calendar that cannot be read keeps its events.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-zoho-calendar/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-zoho-calendar/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/LM1LC3N7/gladys-zoho-calendar/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LM1LC3N7/gladys-zoho-calendar/releases/tag/v0.1.1
