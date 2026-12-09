@@ -119,3 +119,5 @@ L'écran de configuration nomme chaque utilisateur et son état. L'intégration 
 - Les journées entières sont lues par date de calendrier, fin exclue : si Zoho
   écrivait en fait le dernier jour lui-même, un événement de plusieurs jours
   paraîtrait un jour trop court (à vérifier sur un vrai compte).
+
+Zoho et son logo sont des marques de Zoho Corporation Private Limited. Cette intégration est non officielle, sans lien avec Zoho Corporation Private Limited ni approuvée par Zoho Corporation Private Limited.

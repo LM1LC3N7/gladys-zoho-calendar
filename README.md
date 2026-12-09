@@ -34,3 +34,5 @@ node scripts/mutants.mjs # mutation check of the guards (use memcap)
 
 Requires Gladys 5.2.0 or later (`type: calendar`). Licence: Apache-2.0
 (`LICENSE`); notices in `THIRD_PARTY_NOTICES.md`.
+
+Zoho and its logo are trademarks of Zoho Corporation Private Limited. This integration is unofficial and is not affiliated with, endorsed or sponsored by Zoho Corporation Private Limited.

@@ -18,3 +18,5 @@ only to say which service is read; this integration is not affiliated with Zoho.
 The calendars and events read are the user's own data, pushed only to their own
 Gladys calendars. Nothing of these data is shipped in this repository nor in
 the Docker image (the test answers are made up).
+
+Zoho and its logo are trademarks of Zoho Corporation Private Limited. This integration is unofficial and is not affiliated with, endorsed or sponsored by Zoho Corporation Private Limited.

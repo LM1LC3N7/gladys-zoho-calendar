@@ -38,6 +38,7 @@
 
 ## Decisions
 
+- **Logo (2026-12-09)**: none (forbidden): https://www.zoho.com/terms.html (Trademark clause: no display or use of the Zoho trademarks without Zoho's prior permission) and https://www.zoho.com/branding/visual-guidelines.html (guidelines apply only "if we've approved your use of our logo"); holder Zoho Corporation Private Limited read in the terms. Trademark notice added.
 - Version 0.1.0 set by hand (package.json, lock, manifest, docker_image). The
   User-Agent reads the version from package.json.
 - `type: calendar`, `gladys_version: ">=5.2.0"` (the calendar type needs 5.2,

@@ -111,3 +111,5 @@ The configuration screen names every user and their state. The integration is
 - Full-day events are read by calendar date, end exclusive: if Zoho turned out
   to write the last day itself, a several-day event would show one day short
   (to be checked on a real account).
+
+Zoho and its logo are trademarks of Zoho Corporation Private Limited. This integration is unofficial and is not affiliated with, endorsed or sponsored by Zoho Corporation Private Limited.

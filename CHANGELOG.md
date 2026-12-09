@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- Trademark notice for Zoho (no logo: its terms require prior permission)
+
 ## [0.1.1] - 2026-12-03
 
 ### Added
